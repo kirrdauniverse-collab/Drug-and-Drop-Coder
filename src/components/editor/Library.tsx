@@ -66,10 +66,36 @@ function ColorSwatch() {
   );
 }
 
+// ===== Egyszerű mód =====
+// A lényeg: bedobunk pár cuccot a sávokba, és kész a játék. Ehhez nem
+// 145 blokk kell egyszerre, hanem egy kurált alapkészlet: háttér,
+// játékos, ellenség, gyűjtendő, irányítás, hang, zene, győzelem.
+// Kereséskor és Teljes módban minden elérhető marad.
+const ESSENTIAL = new Set([
+  "gfx.bg.space", "gfx.bg.sky", "gfx.bg.forest", "gfx.bg.beach", "gfx.bg.city", "gfx.bg.neon",
+  "gfx.sprite.ship", "gfx.sprite.cat", "gfx.sprite.dragon", "gfx.sprite.robot",
+  "gfx.sprite.meteor", "gfx.sprite.bee", "gfx.sprite.spider",
+  "gfx.sprite.star", "gfx.sprite.coin", "gfx.sprite.heart", "gfx.sprite.gem", "gfx.sprite.mushroom",
+  "gfx.sprite.platform", "gfx.sprite.tree", "gfx.sprite.house", "gfx.sprite.cloud",
+  "gfx.text", "gfx.effect.explosion", "gfx.effect.fireworks",
+  "sfx.laser", "sfx.coin", "sfx.jump", "sfx.explosion", "sfx.win",
+  "music.beat", "music.chip", "music.ambient",
+  "input.keyboard", "input.pointer", "input.click",
+  "logic.counter", "logic.check", "logic.finish", "logic.spawn",
+  "ui.bubble", "ui.choice", "data.lives",
+]);
+
 // ===== Könyvtár =====
 
 export function Library() {
   const [filter, setFilter] = useState("");
+  const [simple, setSimple] = useState(() => {
+    try { return localStorage.getItem("appmixer.simple") !== "0"; } catch { return true; }
+  });
+  const setSimpleMode = (v: boolean) => {
+    setSimple(v);
+    try { localStorage.setItem("appmixer.simple", v ? "1" : "0"); } catch { /* privát mód */ }
+  };
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const assets = useEditor((s) => s.project.assets);
@@ -120,8 +146,11 @@ export function Library() {
   };
 
   const q = filter.trim().toLowerCase();
+  // Kereséskor a teljes készletben keresünk, egyszerű módban is
   const match = (t: BlockTypeDef) =>
-    !q || t.label.toLowerCase().includes(q) || t.description.toLowerCase().includes(q);
+    q
+      ? t.label.toLowerCase().includes(q) || t.description.toLowerCase().includes(q)
+      : !simple || ESSENTIAL.has(t.id);
   const visibleIn = (cat: Category) =>
     BLOCK_TYPES.filter((t) => t.category === cat && !t.hidden && match(t));
   const totalVisible = BLOCK_TYPES.filter((t) => !t.hidden && match(t)).length;
@@ -131,8 +160,30 @@ export function Library() {
       <div className="p-3 border-b border-zinc-800/80 space-y-2.5">
         <div className="flex items-center gap-2">
           <span className="text-sm font-semibold text-zinc-100">Blokk-könyvtár</span>
-          <span className="text-[10px] text-zinc-500 ml-auto tabular-nums">{totalVisible} elem · húzd a rácsba →</span>
+          <span className="text-[10px] text-zinc-500 ml-auto tabular-nums">{totalVisible} elem · húzd a sávokra →</span>
         </div>
+        <div className="grid grid-cols-2 gap-1 rounded-lg bg-zinc-900 p-1" role="tablist" aria-label="Könyvtár mód">
+          <button
+            onClick={() => setSimpleMode(true)}
+            className={`h-7 rounded-md text-[11px] font-semibold transition-colors ${simple ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
+            title="Csak a lényeg: háttér, játékos, ellenség, gyűjtendő, irányítás, hang"
+          >
+            Egyszerű
+          </button>
+          <button
+            onClick={() => setSimpleMode(false)}
+            className={`h-7 rounded-md text-[11px] font-semibold transition-colors ${!simple ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
+            title="Minden blokk: 145 elem 7 kategóriában"
+          >
+            Teljes
+          </button>
+        </div>
+        {simple && !q && (
+          <p className="text-[10px] leading-relaxed text-zinc-500">
+            Dobd be: háttér → játékos → ellenség → gyűjtendő → irányítás → zene, aztán ▶.
+            A többi a Teljes módban és kereséssel érhető el.
+          </p>
+        )}
         <div className="relative">
           <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-zinc-500" />
           <Input

@@ -28,24 +28,55 @@ export function shade(hex: string, percent: number): string {
 
 export function drawShipSprite(ctx: CanvasRenderingContext2D, s: number, color: string) {
   // Orrával felfelé néz (a lövedékek innen indulnak), a lángcsóva alul lobog.
-  ctx.shadowColor = color;
-  ctx.shadowBlur = 16;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, -s / 2);
-  ctx.lineTo(s / 2, s / 2 * 0.85);
-  ctx.lineTo(0, s / 2 * 0.45);
-  ctx.lineTo(-s / 2, s / 2 * 0.85);
-  ctx.closePath();
-  ctx.fill();
   const flame = 0.7 + Math.random() * 0.5;
   ctx.fillStyle = "#fb923c";
-  ctx.shadowColor = "#fb923c";
   ctx.beginPath();
-  ctx.moveTo(-s / 6, s / 2 * 0.45);
-  ctx.lineTo(0, s / 2 * 0.9 * flame + s / 2 * 0.4);
-  ctx.lineTo(s / 6, s / 2 * 0.45);
+  ctx.moveTo(-s / 7, s * 0.32);
+  ctx.quadraticCurveTo(0, s * (0.55 + 0.35 * flame), s / 7, s * 0.32);
   ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#fde047";
+  ctx.beginPath();
+  ctx.moveTo(-s / 12, s * 0.32);
+  ctx.quadraticCurveTo(0, s * (0.48 + 0.22 * flame), s / 12, s * 0.32);
+  ctx.closePath();
+  ctx.fill();
+  // Szárnyak
+  ctx.fillStyle = shade(color, -22);
+  for (const dir of [-1, 1]) {
+    ctx.beginPath();
+    ctx.moveTo(dir * s * 0.1, s * 0.02);
+    ctx.quadraticCurveTo(dir * s * 0.52, s * 0.22, dir * s * 0.5, s * 0.42);
+    ctx.lineTo(dir * s * 0.14, s * 0.36);
+    ctx.closePath();
+    ctx.fill();
+  }
+  // Törzs
+  const g = ctx.createLinearGradient(-s / 3, 0, s / 3, 0);
+  g.addColorStop(0, shade(color, -18));
+  g.addColorStop(0.45, shade(color, 22));
+  g.addColorStop(1, shade(color, -25));
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, -s * 0.55);
+  ctx.quadraticCurveTo(s * 0.3, -s * 0.1, s * 0.24, s * 0.38);
+  ctx.lineTo(-s * 0.24, s * 0.38);
+  ctx.quadraticCurveTo(-s * 0.3, -s * 0.1, 0, -s * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  // Kabin
+  const cg = ctx.createRadialGradient(-s * 0.04, -s * 0.2, 2, 0, -s * 0.12, s * 0.17);
+  cg.addColorStop(0, "#e0f2fe");
+  cg.addColorStop(1, "#0369a1");
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.ellipse(0, -s * 0.12, s * 0.11, s * 0.17, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Szárnyvég-fények
+  ctx.fillStyle = "#f87171";
+  ctx.beginPath();
+  ctx.arc(-s * 0.48, s * 0.4, s * 0.035, 0, Math.PI * 2);
+  ctx.arc(s * 0.48, s * 0.4, s * 0.035, 0, Math.PI * 2);
   ctx.fill();
   ctx.shadowBlur = 0;
 }
@@ -109,7 +140,7 @@ export function drawCloudSprite(ctx: CanvasRenderingContext2D, s: number, color:
 
 // ---------- Általános alak-rajzoló (minden stílus) ----------
 // A hívó kötelezően a (0,0) középpontba transzformál (ctx.translate).
-export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: SpriteOpts) {
+function drawSpriteRaw(ctx: CanvasRenderingContext2D, style: string, o: SpriteOpts) {
   const s = o.size;
   const c = o.color;
   const now = o.now ?? 0;
@@ -117,7 +148,7 @@ export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: Spri
   const vx = o.vx ?? 0;
   if (o.rotation) ctx.rotate(o.rotation);
   ctx.shadowColor = c;
-  ctx.shadowBlur = 10;
+  ctx.shadowBlur = 0;
   ctx.fillStyle = c;
   const wob = Math.sin(now / 300 + id) * 0.06;
 
@@ -185,21 +216,54 @@ export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: Spri
       break;
     }
     case "car": {
-      const cw = s * 1.25, ch = s * 0.7;
+      const cw = s * 1.3, ch = s * 0.72;
+      // karosszéria
       ctx.beginPath();
-      ctx.moveTo(-cw / 2, ch / 3);
-      ctx.lineTo(-cw / 2 + ch * 0.3, -ch / 3);
-      ctx.lineTo(cw / 2 - ch * 0.2, -ch / 3);
-      ctx.lineTo(cw / 2, ch / 3);
+      ctx.moveTo(-cw / 2, ch * 0.28);
+      ctx.quadraticCurveTo(-cw / 2, -ch * 0.05, -cw * 0.34, -ch * 0.08);
+      ctx.lineTo(cw * 0.36, -ch * 0.08);
+      ctx.quadraticCurveTo(cw / 2, -ch * 0.02, cw / 2, ch * 0.28);
       ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "#0f172a";
+      // kabin
       ctx.beginPath();
-      ctx.arc(-cw * 0.28, ch / 3, ch * 0.22, 0, Math.PI * 2);
-      ctx.arc(cw * 0.28, ch / 3, ch * 0.22, 0, Math.PI * 2);
+      ctx.moveTo(-cw * 0.3, -ch * 0.08);
+      ctx.quadraticCurveTo(-cw * 0.2, -ch * 0.52, -cw * 0.05, -ch * 0.52);
+      ctx.lineTo(cw * 0.16, -ch * 0.52);
+      ctx.quadraticCurveTo(cw * 0.3, -ch * 0.5, cw * 0.36, -ch * 0.08);
+      ctx.closePath();
       ctx.fill();
-      ctx.fillStyle = "rgba(224,242,254,0.85)";
-      ctx.fillRect(-ch * 0.15, -ch / 3 + 2, ch * 0.55, ch * 0.34);
+      // ablakok
+      ctx.fillStyle = "rgba(186,230,253,0.95)";
+      ctx.beginPath();
+      ctx.moveTo(-cw * 0.22, -ch * 0.14);
+      ctx.quadraticCurveTo(-cw * 0.15, -ch * 0.44, -cw * 0.04, -ch * 0.44);
+      ctx.lineTo(-cw * 0.01, -ch * 0.14);
+      ctx.closePath();
+      ctx.moveTo(cw * 0.03, -ch * 0.14);
+      ctx.lineTo(cw * 0.03, -ch * 0.44);
+      ctx.lineTo(cw * 0.15, -ch * 0.44);
+      ctx.quadraticCurveTo(cw * 0.25, -ch * 0.42, cw * 0.29, -ch * 0.14);
+      ctx.closePath();
+      ctx.fill();
+      // lámpa + lökhárító
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.ellipse(cw * 0.46, ch * 0.12, s * 0.045, s * 0.06, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = shade(c, -30);
+      ctx.fillRect(-cw / 2, ch * 0.22, cw, ch * 0.09);
+      // kerekek aggyal
+      for (const dir of [-1, 1]) {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(dir * cw * 0.3, ch * 0.32, ch * 0.24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#cbd5e1";
+        ctx.beginPath();
+        ctx.arc(dir * cw * 0.3, ch * 0.32, ch * 0.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
       break;
     }
     case "fish": {
@@ -885,6 +949,29 @@ export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: Spri
       ctx.lineTo(s * 0.14, -s * 0.62);
       ctx.lineTo(s * 0.04, -s * 0.5);
       ctx.fill();
+      // has
+      ctx.fillStyle = shade(c, 45);
+      ctx.beginPath();
+      ctx.ellipse(0, s * 0.14, s * 0.13, s * 0.3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = shade(c, 10);
+      ctx.lineWidth = Math.max(1, s * 0.02);
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-s * 0.1, s * (-0.02 + i * 0.12));
+        ctx.quadraticCurveTo(0, s * (0.03 + i * 0.12), s * 0.1, s * (-0.02 + i * 0.12));
+        ctx.stroke();
+      }
+      // pofa + fogak
+      ctx.fillStyle = shade(c, 18);
+      ctx.beginPath();
+      ctx.ellipse(0, -s * 0.3, s * 0.1, s * 0.07, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.moveTo(-s * 0.05, -s * 0.26); ctx.lineTo(-s * 0.03, -s * 0.2); ctx.lineTo(-s * 0.01, -s * 0.26);
+      ctx.moveTo(s * 0.01, -s * 0.26); ctx.lineTo(s * 0.03, -s * 0.2); ctx.lineTo(s * 0.05, -s * 0.26);
+      ctx.fill();
       // szem
       ctx.fillStyle = "#f87171";
       ctx.beginPath();
@@ -1515,4 +1602,77 @@ export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: Spri
     }
   }
   ctx.shadowBlur = 0;
+}
+
+
+// ===== Szebb megjelenítés: matrica-körvonal + fény + talajárnyék =====
+// A nyers rajz lapos egyszínű alakzatokból áll; ez a réteg ad neki
+// körvonalat, felülről érkező fényt és puha árnyékot – ettől lesz
+// a kezdetleges forma helyett kész játékgrafika-érzet, minden sprite-on.
+let _spriteCanvas: HTMLCanvasElement | null = null;
+let _silCanvas: HTMLCanvasElement | null = null;
+
+export function drawSprite(ctx: CanvasRenderingContext2D, style: string, o: SpriteOpts) {
+  if (typeof document === "undefined") {
+    drawSpriteRaw(ctx, style, o);
+    return;
+  }
+  const s = o.size;
+  const dim = Math.ceil(s * 2.6);
+  const scale = Math.min(2, 320 / dim);
+  const px = Math.max(2, Math.round(dim * scale));
+  _spriteCanvas ??= document.createElement("canvas");
+  _silCanvas ??= document.createElement("canvas");
+  for (const c of [_spriteCanvas, _silCanvas]) {
+    if (c.width !== px || c.height !== px) { c.width = px; c.height = px; }
+  }
+  const off = _spriteCanvas.getContext("2d");
+  const sil = _silCanvas.getContext("2d");
+  if (!off || !sil) { drawSpriteRaw(ctx, style, o); return; }
+
+  off.clearRect(0, 0, px, px);
+  off.save();
+  off.translate(px / 2, px / 2);
+  off.scale(scale, scale);
+  drawSpriteRaw(off, style, o);
+  off.restore();
+
+  // Fény felülről + árnyékolás alul, csak a forma belsejében
+  off.save();
+  off.globalCompositeOperation = "source-atop";
+  const light = off.createRadialGradient(px * 0.38, px * 0.3, px * 0.05, px * 0.5, px * 0.5, px * 0.62);
+  light.addColorStop(0, "rgba(255,255,255,0.30)");
+  light.addColorStop(0.55, "rgba(255,255,255,0)");
+  light.addColorStop(1, "rgba(0,0,0,0.20)");
+  off.fillStyle = light;
+  off.fillRect(0, 0, px, px);
+  off.restore();
+
+  // Sziluett a körvonalhoz
+  sil.clearRect(0, 0, px, px);
+  sil.drawImage(_spriteCanvas, 0, 0);
+  sil.save();
+  sil.globalCompositeOperation = "source-in";
+  sil.fillStyle = "rgba(10,14,28,0.92)";
+  sil.fillRect(0, 0, px, px);
+  sil.restore();
+
+  ctx.save();
+  ctx.shadowBlur = 0;
+  // Puha talajárnyék
+  const sh = ctx.createRadialGradient(0, s * 0.55, 2, 0, s * 0.55, s * 0.55);
+  sh.addColorStop(0, "rgba(0,0,0,0.32)");
+  sh.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = sh;
+  ctx.beginPath();
+  ctx.ellipse(0, s * 0.55, s * 0.55, s * 0.16, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Körvonal 8 irányból
+  const ow = Math.max(1.4, s * 0.05);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    ctx.drawImage(_silCanvas, -dim / 2 + Math.cos(a) * ow, -dim / 2 + Math.sin(a) * ow, dim, dim);
+  }
+  ctx.drawImage(_spriteCanvas, -dim / 2, -dim / 2, dim, dim);
+  ctx.restore();
 }

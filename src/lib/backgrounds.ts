@@ -59,7 +59,7 @@ export function bgPresetLabel(v: string): string {
 }
 
 // Előre definiált hátterek rajzolása (960×540 koordináta-rendszerben)
-export function drawBgPreset(ctx: CanvasRenderingContext2D, preset: string, now: number, stars: BgStar[]) {
+function drawBgPresetRaw(ctx: CanvasRenderingContext2D, preset: string, now: number, stars: BgStar[]) {
   const W = BG_W, H = BG_H;
   switch (preset) {
     case "space": {
@@ -584,4 +584,17 @@ export function drawBgPreset(ctx: CanvasRenderingContext2D, preset: string, now:
       ctx.fillRect(0, 0, W, H);
     }
   }
+}
+
+
+// Finom vignetta + felső fény: a háttér nem lapos tapéta, hanem tér,
+// a sprite-ok pedig előre ugranak róla.
+export function drawBgPreset(ctx: CanvasRenderingContext2D, preset: string, now: number, stars: BgStar[]) {
+  drawBgPresetRaw(ctx, preset, now, stars);
+  const v = ctx.createRadialGradient(BG_W / 2, BG_H * 0.42, BG_H * 0.35, BG_W / 2, BG_H / 2, BG_W * 0.72);
+  v.addColorStop(0, "rgba(255,255,255,0.06)");
+  v.addColorStop(0.6, "rgba(0,0,0,0)");
+  v.addColorStop(1, "rgba(0,0,0,0.34)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, BG_W, BG_H);
 }

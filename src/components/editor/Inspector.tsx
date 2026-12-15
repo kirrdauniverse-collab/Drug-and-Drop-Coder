@@ -14,7 +14,16 @@ import {
 } from "@/components/ui/select";
 import { Copy, Trash2, MousePointerClick, Gauge, Repeat as RepeatIcon, Volume2, Ruler } from "lucide-react";
 
+// Egyszerű módban csak az a pár beállítás látszik, ami játék közben
+// számít; a többi a "Haladó beállítások" alatt nyitható. A sprite
+// 16 paramétere így 6-ra csökken alapból.
+const BASIC_KEYS = new Set([
+  "style", "size", "color", "role", "move", "speed", "count",
+  "text", "preset", "volume", "pattern", "mode", "value", "dim",
+]);
+
 export function Inspector() {
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const project = useEditor((s) => s.project);
   const selectedBlockId = useEditor((s) => s.selectedBlockId);
   const selectedTrackId = useEditor((s) => s.selectedTrackId);
@@ -103,9 +112,11 @@ export function Inspector() {
                 {def.params.length === 0 && (
                   <p className="text-[11px] text-zinc-500 italic">Ennek a blokknak nincs beállítása.</p>
                 )}
-                {def.params.map((pd, idx) => (
+                {def.params
+                  .filter((pd) => showAdvanced || def.params.length <= 6 || BASIC_KEYS.has(pd.key))
+                  .map((pd, idx, shown) => (
                   <Fragment key={pd.key}>
-                    {pd.group && (idx === 0 || def.params[idx - 1].group !== pd.group) && (
+                    {pd.group && (idx === 0 || shown[idx - 1].group !== pd.group) && (
                       <div
                         className={`text-[10px] font-bold uppercase tracking-wider text-zinc-500 ${idx === 0 ? "pb-0.5" : "border-t border-zinc-800/70 pt-2.5 mt-1"}`}
                       >
@@ -122,6 +133,17 @@ export function Inspector() {
                   </Fragment>
                 ))}
               </div>
+
+              {def.params.length > 6 && (
+                <button
+                  onClick={() => setShowAdvanced((v) => !v)}
+                  className="w-full h-8 rounded-md border border-zinc-800 bg-zinc-900/60 text-[11px] font-semibold text-zinc-300 hover:bg-zinc-800 transition-colors"
+                >
+                  {showAdvanced
+                    ? "Haladó beállítások elrejtése"
+                    : `Haladó beállítások (${def.params.length - def.params.filter((pd) => BASIC_KEYS.has(pd.key)).length} további)`}
+                </button>
+              )}
 
               <div className="flex gap-2 pt-1">
                 <Button
