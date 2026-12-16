@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from "react";
 import { useEditor, resolveTypeDef } from "@/store/editor";
+import { BASIC_PARAM_KEYS } from "@/lib/blocks";
 import { CATEGORY_META, type BlockParamDef } from "@/lib/types";
 import { blockIcon } from "./icons";
 import { Input } from "@/components/ui/input";
@@ -16,11 +17,7 @@ import { Copy, Trash2, MousePointerClick, Gauge, Repeat as RepeatIcon, Volume2, 
 
 // Egyszerű módban csak az a pár beállítás látszik, ami játék közben
 // számít; a többi a "Haladó beállítások" alatt nyitható. A sprite
-// 16 paramétere így 6-ra csökken alapból.
-const BASIC_KEYS = new Set([
-  "style", "size", "color", "role", "move", "speed", "count",
-  "text", "preset", "volume", "pattern", "mode", "value", "dim",
-]);
+// 16 paramétere így 8-ra csökken alapból (BASIC_PARAM_KEYS, src/lib/blocks.ts).
 
 export function Inspector() {
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -113,7 +110,7 @@ export function Inspector() {
                   <p className="text-[11px] text-zinc-500 italic">Ennek a blokknak nincs beállítása.</p>
                 )}
                 {def.params
-                  .filter((pd) => showAdvanced || def.params.length <= 6 || BASIC_KEYS.has(pd.key))
+                  .filter((pd) => showAdvanced || def.params.length <= 6 || BASIC_PARAM_KEYS.has(pd.key))
                   .map((pd, idx, shown) => (
                   <Fragment key={pd.key}>
                     {pd.group && (idx === 0 || shown[idx - 1].group !== pd.group) && (
@@ -141,7 +138,7 @@ export function Inspector() {
                 >
                   {showAdvanced
                     ? "Haladó beállítások elrejtése"
-                    : `Haladó beállítások (${def.params.length - def.params.filter((pd) => BASIC_KEYS.has(pd.key)).length} további)`}
+                    : `Haladó beállítások (${def.params.length - def.params.filter((pd) => BASIC_PARAM_KEYS.has(pd.key)).length} további)`}
                 </button>
               )}
 

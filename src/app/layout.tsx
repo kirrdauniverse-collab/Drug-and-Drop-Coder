@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     "Építs működő játékokat és alkalmazásokat úgy, mint a Music Makerben: húzd az előre definiált rutinokat, grafikákat és hangokat több folyamatsávba, töltsd fel saját tartalmaidat, majd nyomd meg a Lejátszást.",
   keywords: ["alkalmazásszerkesztő", "játékszerkesztő", "szekvenszer", "Music Maker", "eJay", "vizuális programozás"],
   icons: {
-    icon: "https://z-cdn.chatglm.cn/z-ai/static/logo.svg",
+    icon: "/favicon.svg",
   },
 };
 

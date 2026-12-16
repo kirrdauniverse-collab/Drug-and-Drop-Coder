@@ -1,7 +1,7 @@
 "use client";
 
 import { memo, useEffect, useRef, useState } from "react";
-import { BLOCK_TYPES, CATEGORY_ORDER } from "@/lib/blocks";
+import { BLOCK_TYPES, CATEGORY_ORDER, ESSENTIAL_BLOCK_IDS } from "@/lib/blocks";
 import { CATEGORY_META, type Category, type CustomAsset, type BlockTypeDef } from "@/lib/types";
 import { useEditor, processImageFile, processAudioFile } from "@/store/editor";
 import { useDrag } from "@/store/drag";
@@ -66,24 +66,7 @@ function ColorSwatch() {
   );
 }
 
-// ===== Egyszerű mód =====
-// A lényeg: bedobunk pár cuccot a sávokba, és kész a játék. Ehhez nem
-// 145 blokk kell egyszerre, hanem egy kurált alapkészlet: háttér,
-// játékos, ellenség, gyűjtendő, irányítás, hang, zene, győzelem.
-// Kereséskor és Teljes módban minden elérhető marad.
-const ESSENTIAL = new Set([
-  "gfx.bg.space", "gfx.bg.sky", "gfx.bg.forest", "gfx.bg.beach", "gfx.bg.city", "gfx.bg.neon",
-  "gfx.sprite.ship", "gfx.sprite.cat", "gfx.sprite.dragon", "gfx.sprite.robot",
-  "gfx.sprite.meteor", "gfx.sprite.bee", "gfx.sprite.spider",
-  "gfx.sprite.star", "gfx.sprite.coin", "gfx.sprite.heart", "gfx.sprite.gem", "gfx.sprite.mushroom",
-  "gfx.sprite.platform", "gfx.sprite.tree", "gfx.sprite.house", "gfx.sprite.cloud",
-  "gfx.text", "gfx.effect.explosion", "gfx.effect.fireworks",
-  "sfx.laser", "sfx.coin", "sfx.jump", "sfx.explosion", "sfx.win",
-  "music.beat", "music.chip", "music.ambient",
-  "input.keyboard", "input.pointer", "input.click",
-  "logic.counter", "logic.check", "logic.finish", "logic.spawn",
-  "ui.bubble", "ui.choice", "data.lives",
-]);
+// Az egyszerű mód 43 blokkos kurált alapkészlete: ESSENTIAL_BLOCK_IDS (src/lib/blocks.ts).
 
 // ===== Könyvtár =====
 
@@ -150,10 +133,11 @@ export function Library() {
   const match = (t: BlockTypeDef) =>
     q
       ? t.label.toLowerCase().includes(q) || t.description.toLowerCase().includes(q)
-      : !simple || ESSENTIAL.has(t.id);
+      : !simple || ESSENTIAL_BLOCK_IDS.has(t.id);
   const visibleIn = (cat: Category) =>
     BLOCK_TYPES.filter((t) => t.category === cat && !t.hidden && match(t));
   const totalVisible = BLOCK_TYPES.filter((t) => !t.hidden && match(t)).length;
+  const fullCount = BLOCK_TYPES.filter((t) => !t.hidden).length;
 
   return (
     <div className="h-full flex flex-col bg-zinc-950">
@@ -173,7 +157,7 @@ export function Library() {
           <button
             onClick={() => setSimpleMode(false)}
             className={`h-7 rounded-md text-[11px] font-semibold transition-colors ${!simple ? "bg-amber-500 text-zinc-950" : "text-zinc-400 hover:text-zinc-100"}`}
-            title="Minden blokk: 145 elem 7 kategóriában"
+            title={`Minden blokk: ${fullCount} elem ${CATEGORY_ORDER.length} kategóriában`}
           >
             Teljes
           </button>

@@ -92,7 +92,7 @@ Vagy egy lépésben: `.zscripts/dev.sh` – bun install → `prisma db push` →
 │  │  ├─ games/                – base(85), index(44), fps(630), race(442), worms(668),
 │  │  │                          build(483), adventure(460), online(490)
 │  │  ├─ audio.ts              (832)  – WebAudio szintézis-motor
-│  │  ├─ blocks.ts             (1244) – blokk-katalógus (~145 blokk, 7 kategória) + game.* típusok (1017–1130)
+│  │  ├─ blocks.ts             (1244) – blokk-katalógus (156 blokk, 7 kategória) + game.* típusok (1017–1130)
 │  │  ├─ sprites.ts            (1518) – canvas sprite rajzolás
 │  │  ├─ backgrounds.ts        (587)  – 19 animált háttér-preset
 │  │  ├─ demo.ts               (828)  – 14 demóprojekt gyárfüggvénye
@@ -121,7 +121,7 @@ Vagy egy lépésben: `.zscripts/dev.sh` – bun install → `prisma db push` →
 
 - **`page.tsx`** – boot: `useMounted` (useSyncExternalStore hydration-gate, „AppMixer betöltése…"), utána TopBar + Library (bal) / Timeline+Preview (közép) / Inspector (jobb) + mobil tab-sáv + HelpDialog (első látogatáskor nyílik, `localStorage["appmixer.seen"]`) + CloudDialog + DragGhost. Globális billentyűk: **Space** lejátszás, **Esc** stop, **Ctrl+Z/Y** undo/redo, **Ctrl+D** duplikálás, **Delete** törlés.
 - **`TopBar.tsx`** – transport (lejátszás/stop/lépésszámláló, tempó/loop/master-volume slider), undo/redo, helyi mentés, Cloud gomb, Súgó, és a **Projekt** menü: üres projekt + mind a **14 demó** (mindegyik `loadDemo("<key>")`-t hív) + JSON export/import (import: `validateProjectData` + 10 MB korlát).
-- **`Library.tsx`** – ~145 blokk 7 kategóriában (`src/lib/blocks.ts`), élő canvas-thumbnailok (a játék rajzolókódot újrahasznosítja: sprites.ts, backgrounds.ts), hang-előhallgatás, keresés, saját kép/hang feltöltés (`processImageFile` 320 px-re zsugorít dataURL-re, `processAudioFile`), minden elemet a `useDrag.begin`-nel húzhatók.
+- **`Library.tsx`** – 156 blokk 7 kategóriában (`src/lib/blocks.ts`), élő canvas-thumbnailok (a játék rajzolókódot újrahasznosítja: sprites.ts, backgrounds.ts), hang-előhallgatás, keresés, saját kép/hang feltöltés (`processImageFile` 320 px-re zsugorít dataURL-re, `processAudioFile`), minden elemet a `useDrag.begin`-nel húzhatók.
 - **`Timeline.tsx`** – a szekvenszer-rács (56 px-es cellák, 216 px-es fejléc), sáv/blokk renderelés + playhead; **regisztrálja a drag hitTest-et** a drag store-ba; sávonkénti vezérlők (volume/mute/solo/visibility/power – kategóriától függően); blokk-kontextusműveletek.
 - **`Inspector.tsx`** – kijelölt blokk/sáv paraméterei a blokk-típusdefiníció szerint csoportosítva; slider-gesztusoknál `pushHistory` + `commit=false` élő frissítés, így **egy gesztus = egy undo-lépés**.
 - **`Preview.tsx`** – 960×540 canvas host: `initEngine()` / `getEngine()`, canvas click/hover továbbítás, HUD (pont/élet/vars) és színkódolt eseménylog (utolsó 60 esemény).
@@ -320,4 +320,4 @@ Push/PR a `main`-re: `bun install --frozen-lockfile` → `bunx prisma generate` 
 - **localStorage:** `appmixer.project.v1` (autosave projekt), `appmixer.cloudTokens.v1` (projektenkénti tokenek), `appmixer.vars.v1` (motor változók), `appmixer.highscore.<tábla>` (top-10 `{name,score}`), `appmixer.seen` (súgó).
 - **Motor konstansok:** canvas 960×540; gravitáció 1400 px/s²; history-cap 50; autosave 900 ms; drag-aktiválás 5 px; felhő-korlát 8 MB (413), fájl-import 10 MB; rate limit 30/60 s; szoba-kód 4 betű; online: 5 HP, 420 ms cooldown, ~30 Hz szimuláció.
 - **Fájlméretek (sor):** engine 2313 · sprites 1518 · blocks 1244 · audio 832 · demo 828 · backgrounds 587 · editor 508 · online 490 · build 483 · adventure 460 · fps 630 · worms 668 · race 442 · TopBar 271 · Library 423 · Timeline 434 · Inspector 407 · Preview 167 · dialogs 353 · page 242 · types 219 · drag 90 · projectSchema 65 · cloud-guard 52 · duel-service 216.
-- **Blokk-katalógus:** ~145 blokk 7 kategóriában (`blocks.ts`), `game.*` típusdefiníciók: blocks.ts:1017–1130.
+- **Blokk-katalógus:** 156 blokk 7 kategóriában (`blocks.ts`), `game.*` típusdefiníciók: blocks.ts:1017–1130.

@@ -1240,5 +1240,34 @@ export function customAudioTypeDef(assetName: string): BlockTypeDef {
   };
 }
 
+
+// ===== Egyszerű mód kurált alapkészlete (43 blokk) =====
+// A lényeg: bedobunk pár cuccot a sávokba, és kész a játék. Ehhez nem
+// kell mind a 156 blokk egyszerre, hanem háttér, játékos, ellenség,
+// gyűjtendő, irányítás, hang, zene és győzelem. Kereséskor és Teljes
+// módban minden elérhető marad.
+export const ESSENTIAL_BLOCK_IDS = new Set([
+  "gfx.bg.space", "gfx.bg.sky", "gfx.bg.forest", "gfx.bg.beach", "gfx.bg.city", "gfx.bg.neon",
+  "gfx.sprite.ship", "gfx.sprite.cat", "gfx.sprite.dragon", "gfx.sprite.robot",
+  "gfx.sprite.meteor", "gfx.sprite.bee", "gfx.sprite.spider",
+  "gfx.sprite.star", "gfx.sprite.coin", "gfx.sprite.heart", "gfx.sprite.gem", "gfx.sprite.mushroom",
+  "gfx.sprite.platform", "gfx.sprite.tree", "gfx.sprite.house", "gfx.sprite.cloud",
+  "gfx.text", "gfx.effect.explosion", "gfx.effect.fireworks",
+  "sfx.laser", "sfx.coin", "sfx.jump", "sfx.explosion", "sfx.win",
+  "music.beat", "music.chip", "music.ambient",
+  "input.keyboard", "input.pointer", "input.click",
+  "logic.counter", "logic.check", "logic.finish", "logic.spawn",
+  "ui.bubble", "ui.choice", "data.lives",
+]);
+
+// A tulajdonságpanelen alapból látható paraméterkulcsok. Sprite-nál a
+// 16 paraméterből 8 látszik így alapból (Stílus, Méret, Szín, Szerep,
+// Pontérték, Mozgás, Mozgás-sebesség, Mennyi jelenjen meg), a többi a
+// "Haladó beállítások" alatt nyitható.
+export const BASIC_PARAM_KEYS = new Set([
+  "style", "size", "color", "role", "move", "speed", "count",
+  "text", "preset", "volume", "pattern", "mode", "value", "dim",
+]);
+
 // Kategóriánkénti csoportosítás a könyvtár panelhez
 export const CATEGORY_ORDER: Category[] = ["graphics", "sound", "logic", "input", "ui", "data", "custom"];

@@ -23,7 +23,7 @@ Ahogy a zeneszerkesztőkben a hangmintákat teszed az idővonalra, itt **blokkok
 
 ## Fő funkciók
 
-- **🎛️ Blokk-könyvtár – a nagy „tömlő"** – **145 elem** 7 kategóriában, mindegyik **külön húzható**, **előnézeti képpel**, és **bármiből több is** bedobható a sávokra:
+- **🎛️ Blokk-könyvtár – a nagy „tömlő"** – alapból **Egyszerű módban 43 kurált blokk** látszik (kereséskor és Teljes módban minden elérhető), összesen **156 elem** 7 kategóriában, mindegyik **külön húzható**, **előnézeti képpel**, és **bármiből több is** bedobható a sávokra:
   - *Grafika*: **19 animált háttér** (űr, éjszakai város, naplemente, napos ég, óceán, víz alatti világ, tengerpart, erdő, sivatag, havas hegyek, téli táj, neon rács, város, országút, holdfelszín, cukorvilág, szivárvány, láva, sakktábla) + szín/átmenet háttér, **59 sprite** külön blokkként (űrhajó, meteor, UFO, műhold, bolygó · cica, kutya, nyuszi, pingvin, méhecske, lepke, sárkány, robot, pók, béka, teknős, bálna, polip, rák, hal, madár, szellem · korona, kard, pajzs, kulcs, kincsesláda, torta, fánk, ajándék, ajtó, ház, autó, bomba, érme…), szöveg, robbanás, tűzijáték, eső/hó/villámlás
   - *Hang*: **25 szintetizált hanghatás** (lézer, robbanás, érme, csobbanás, dobszóló, telefon, varázscsengés, síp, berregő, gépírogatás, motor…) + **14 zenei loop** (techno, rock, chiptune, keringő, hip-hop, ambient, **szamba, disco, pólka, reggae, altatódal**…) – a könyvtárban ▸ gombbal azonnal meghallgathatók
   - *Logika*: számláló, feltételvizsgálat, ugrás (ciklusok!), véletlen esemény, rendszeres megjelenítés, takarítás, győzelem/játék vége
