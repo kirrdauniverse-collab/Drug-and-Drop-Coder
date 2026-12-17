@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { validateProjectData } from "@/lib/projectSchema";
-import { hashOwnerToken, rateLimit, clientIp } from "@/lib/cloud-guard";
+import { ownerTokenMatches, rateLimit, clientIp } from "@/lib/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +56,7 @@ export async function PATCH(
     }
     if (existing.ownerTokenHash) {
       const provided = req.headers.get("x-owner-token");
-      if (!provided || hashOwnerToken(provided) !== existing.ownerTokenHash) {
+      if (!provided || !ownerTokenMatches(provided, existing.ownerTokenHash)) {
         return fail(403, "forbidden", "Ehhez a projekthez nincs megosztási jogosultságod");
       }
     }
@@ -91,7 +91,7 @@ export async function DELETE(
     }
     if (existing.ownerTokenHash) {
       const provided = req.headers.get("x-owner-token");
-      if (!provided || hashOwnerToken(provided) !== existing.ownerTokenHash) {
+      if (!provided || !ownerTokenMatches(provided, existing.ownerTokenHash)) {
         return fail(403, "forbidden", "Ehhez a projekthez nincs törlési jogosultságod");
       }
     }

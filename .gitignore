@@ -62,3 +62,15 @@ tool-results/
 
 # GitHub token (soha ne commitoljuk)
 .github-token-store
+# Kulcsok és helyi titkok — soha nem kerülhetnek repóba
+/config/
+**/ai_config.json
+*apikey*
+*api-key*
+*secret*
+*credential*
+*.key
+*.p12
+*.pfx
+*.db
+*.db-journal

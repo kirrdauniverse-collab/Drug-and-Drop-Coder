@@ -1,7 +1,7 @@
 // ===== Szerver-oldali védelem a /api/projects route-okhoz =====
 // Csak Node-futásban importálandó (node:crypto) – a böngésző nem látja.
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 // --- Névtelen tulajdonosi token ---
 // Nincs felhasználó-nyilvántartás: minden mentés kap egy véletlen tokent, amiből
@@ -13,6 +13,13 @@ export function generateOwnerToken(): string {
 
 export function hashOwnerToken(token: string): string {
   return createHash("sha256").update(token).digest("hex");
+}
+
+export function ownerTokenMatches(token: string | null | undefined, expectedHash: string | null | undefined): boolean {
+  if (!token || !expectedHash) return false;
+  const actual = Buffer.from(hashOwnerToken(token));
+  const expected = Buffer.from(expectedHash);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
 // Token a fejlécből vagy a törzsből (a kliens mindkettőt támogatja)

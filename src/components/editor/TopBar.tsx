@@ -73,7 +73,10 @@ export function TopBar({
   };
 
   const handleExport = () => {
-    const blob = new Blob([JSON.stringify(project, null, 2)], { type: "application/json" });
+    /* A felhőazonosító közvetlen linkként működik, ezért exportba nem kerül.
+     * A tulajdonosi token eleve külön localStorage-tárban él, nem a projektben. */
+    const { cloudId: _cloudId, ...exportProject } = project;
+    const blob = new Blob([JSON.stringify(exportProject, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

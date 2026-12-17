@@ -48,3 +48,15 @@ describe("rateLimit", () => {
     expect(rateLimit(key, 1, 30)).toBe(true);
   });
 });
+
+import { ownerTokenMatches } from "../cloud-guard";
+
+describe("ownerTokenMatches", () => {
+  it("csak a helyes token hash-ét fogadja el", () => {
+    const token = "helyes-token";
+    expect(ownerTokenMatches(token, hashOwnerToken(token))).toBe(true);
+    expect(ownerTokenMatches("rossz-token", hashOwnerToken(token))).toBe(false);
+    expect(ownerTokenMatches("", hashOwnerToken(token))).toBe(false);
+    expect(ownerTokenMatches(token, "")).toBe(false);
+  });
+});

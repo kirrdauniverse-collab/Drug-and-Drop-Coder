@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { validateProjectData, MAX_CLOUD_BYTES } from "@/lib/projectSchema";
-import { generateOwnerToken, hashOwnerToken, ownerTokenFrom, rateLimit, clientIp } from "@/lib/cloud-guard";
+import { generateOwnerToken, hashOwnerToken, ownerTokenFrom, ownerTokenMatches, rateLimit, clientIp } from "@/lib/cloud-guard";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       const existing = await db.savedProject.findUnique({ where: { id } });
       if (existing) {
         if (existing.ownerTokenHash) {
-          if (!providedToken || hashOwnerToken(providedToken) !== existing.ownerTokenHash) {
+          if (!providedToken || !ownerTokenMatches(providedToken, existing.ownerTokenHash)) {
             return fail(403, "forbidden", "Ehhez a projekthez nincs mentési jogosultságod – töltsd be új néven");
           }
         }
